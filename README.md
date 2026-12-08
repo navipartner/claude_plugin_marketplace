@@ -46,6 +46,14 @@ Create a config file at:
 }
 ```
 
+#### Docker sandboxes (sbx)
+
+Store the key as an sbx secret instead of a config file. Sandboxes then get `AL_ID_MANAGER_API_KEY` with a placeholder, and the sandbox proxy swaps in the real key on requests to the service. Sandboxes already running need a restart to get the variable.
+
+```bash
+printf '%s' "$API_KEY" | sbx secret set-custom --host al-id-manager.npretail.io --env AL_ID_MANAGER_API_KEY --value-stdin
+```
+
 ### BC Dev CLI
 
 Allows the LLM to download symbols, compile, publish apps and run tests against Business Central environments.

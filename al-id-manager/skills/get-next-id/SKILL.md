@@ -48,7 +48,9 @@ You can override the config file by setting the `AL_ID_MANAGER_API_KEY` environm
 
 ### Security Warning
 
-⚠️ The API key is passed as a query parameter (`?key=...`). Query parameters may be logged by proxies, browsers, or monitoring tools. Treat API keys as sensitive credentials.
+⚠️ Send the API key only in the `Authorization` header, never in the URL (`?key=...`): URLs end up in proxy and server logs. Treat API keys as sensitive credentials.
+
+In Docker sandboxes (sbx), `AL_ID_MANAGER_API_KEY` holds a placeholder (`sbx-cs-...`), not the real key. The sandbox proxy swaps in the real key, but only in request headers, so a key in the URL gets `401 Unauthorized`.
 
 ## API Usage
 
@@ -56,7 +58,9 @@ You can override the config file by setting the `AL_ID_MANAGER_API_KEY` environm
 
 All requests must include:
 - Header: `Content-Type: application/json`
-- Query parameter: `?key={apiKey}` (from config or environment variable)
+- Header: `Authorization: Bearer {apiKey}` (from config or environment variable)
+
+If `AL_ID_MANAGER_API_KEY` is set, write `$AL_ID_MANAGER_API_KEY` in the command instead of pasting its value.
 
 ## Endpoints
 
@@ -64,7 +68,7 @@ All requests must include:
 
 Use when creating a new AL object (table, page, codeunit, report, etc.).
 
-**Endpoint:** `POST /api/object/next/{appId}?key={apiKey}`
+**Endpoint:** `POST /api/object/next/{appId}`
 
 **Request Body:**
 ```json
@@ -81,7 +85,8 @@ Use when creating a new AL object (table, page, codeunit, report, etc.).
 
 **Example (curl):**
 ```bash
-curl -X POST "https://al-id-manager.npretail.io/api/object/next/your-app-id?key={apiKey}" \
+curl -X POST "https://al-id-manager.npretail.io/api/object/next/your-app-id" \
+  -H "Authorization: Bearer {apiKey}" \
   -H "Content-Type: application/json" \
   -d '{"type": "table", "ranges": [{"from": 50000, "to": 99999}]}'
 ```
@@ -91,7 +96,7 @@ curl -X POST "https://al-id-manager.npretail.io/api/object/next/your-app-id?key=
 
 Use when adding a new field to a `table` object.
 
-**Endpoint:** `POST /api/table/next/{appId}?key={apiKey}`
+**Endpoint:** `POST /api/table/next/{appId}`
 
 **Request Body:**
 ```json
@@ -107,7 +112,8 @@ Use when adding a new field to a `table` object.
 
 **Example (curl):**
 ```bash
-curl -X POST "https://al-id-manager.npretail.io/api/table/next/your-app-id?key={apiKey}" \
+curl -X POST "https://al-id-manager.npretail.io/api/table/next/your-app-id" \
+  -H "Authorization: Bearer {apiKey}" \
   -H "Content-Type: application/json" \
   -d '{"tableId": 50100, "ranges": [{"from": 1, "to": 999999}]}'
 ```
@@ -117,7 +123,7 @@ curl -X POST "https://al-id-manager.npretail.io/api/table/next/your-app-id?key={
 
 Use when adding a new field to a `tableextension` object.
 
-**Endpoint:** `POST /api/tableextension/next/{appId}?key={apiKey}`
+**Endpoint:** `POST /api/tableextension/next/{appId}`
 
 **Request Body:**
 ```json
@@ -133,7 +139,8 @@ Use when adding a new field to a `tableextension` object.
 
 **Example (curl):**
 ```bash
-curl -X POST "https://al-id-manager.npretail.io/api/tableextension/next/your-app-id?key={apiKey}" \
+curl -X POST "https://al-id-manager.npretail.io/api/tableextension/next/your-app-id" \
+  -H "Authorization: Bearer {apiKey}" \
   -H "Content-Type: application/json" \
   -d '{"tableextensionId": 50100, "ranges": [{"from": 50000, "to": 99999}]}'
 ```
@@ -143,7 +150,7 @@ curl -X POST "https://al-id-manager.npretail.io/api/tableextension/next/your-app
 
 Use when adding a new value to an `enum` object.
 
-**Endpoint:** `POST /api/enum/next/{appId}?key={apiKey}`
+**Endpoint:** `POST /api/enum/next/{appId}`
 
 **Request Body:**
 ```json
@@ -159,7 +166,8 @@ Use when adding a new value to an `enum` object.
 
 **Example (curl):**
 ```bash
-curl -X POST "https://al-id-manager.npretail.io/api/enum/next/your-app-id?key={apiKey}" \
+curl -X POST "https://al-id-manager.npretail.io/api/enum/next/your-app-id" \
+  -H "Authorization: Bearer {apiKey}" \
   -H "Content-Type: application/json" \
   -d '{"enumId": 50100, "ranges": [{"from": 1, "to": 999999}]}'
 ```
@@ -169,7 +177,7 @@ curl -X POST "https://al-id-manager.npretail.io/api/enum/next/your-app-id?key={a
 
 Use when adding a new value to an `enumextension` object.
 
-**Endpoint:** `POST /api/enumextension/next/{appId}?key={apiKey}`
+**Endpoint:** `POST /api/enumextension/next/{appId}`
 
 **Request Body:**
 ```json
@@ -185,7 +193,8 @@ Use when adding a new value to an `enumextension` object.
 
 **Example (curl):**
 ```bash
-curl -X POST "https://al-id-manager.npretail.io/api/enumextension/next/your-app-id?key={apiKey}" \
+curl -X POST "https://al-id-manager.npretail.io/api/enumextension/next/your-app-id" \
+  -H "Authorization: Bearer {apiKey}" \
   -H "Content-Type: application/json" \
   -d '{"enumextensionId": 50100, "ranges": [{"from": 50000, "to": 99999}]}'
 ```
